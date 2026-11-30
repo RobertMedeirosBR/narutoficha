@@ -1,6 +1,6 @@
 'use strict';
 // Ficha do jogador: inventário, histórico de rolagens, condições, PV/PP, retrato, atributos e perícias.
-// Faz parte do site do Jornada RPG: todos os arquivos em js/ compartilham as mesmas
+// Faz parte da Ficha Shinobi: todos os arquivos em js/ compartilham as mesmas
 // variáveis e funções globais (carregados em ordem pelo index.html).
 
 // ================= INVENTÁRIO EM LISTA =================
@@ -137,7 +137,7 @@ function renderRollHistory() {
     const list = document.getElementById('roll-history-list');
     if (!list) return;
     if (!window.rollHistory.length) {
-        list.innerHTML = '<p class="text-sm italic text-zinc-500">Nenhuma rolagem ainda. Role um atributo, uma perícia ou uma habilidade do kit.</p>';
+        list.innerHTML = '<p class="text-sm italic text-zinc-500">Nenhuma rolagem ainda. Role um atributo, uma perícia ou use um jutsu.</p>';
         return;
     }
     list.innerHTML = window.rollHistory.map(r => {
@@ -188,17 +188,17 @@ window.clearMasterRollLogs = async function() {
     }
 };
 
-// ================= STATUS / DOTS SYSTEM =================
-window.addSelectedStatus = function() {
-    const select = document.getElementById('status-preset-select');
-    const val = select.value;
+// ================= CONDIÇÕES / EFEITOS =================
+window.addStatusFromInput = function() {
+    const input = document.getElementById('status-new');
+    const val = input.value.trim().slice(0, 40);
     if (!val) return;
     if (!window.activeStatusEffects.includes(val)) {
         window.activeStatusEffects.push(val);
         renderStatusEffects();
         markDirtyAndSave();
     }
-    select.value = "";
+    input.value = "";
 };
 
 window.removeStatusEffect = function(idx) {
@@ -211,12 +211,12 @@ function renderStatusEffects() {
     const container = document.getElementById('active-status-list');
     if (!container) return;
     if (!window.activeStatusEffects || window.activeStatusEffects.length === 0) {
-        container.innerHTML = '<span class="text-xs text-zinc-500 italic">Nenhuma condição ou DoT ativo no momento.</span>';
+        container.innerHTML = '<span class="text-xs text-zinc-500 italic">Nenhuma condição ativa no momento.</span>';
         return;
     }
     container.innerHTML = window.activeStatusEffects.map((st, idx) => `
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border border-zinc-700 bg-zinc-900 text-white rounded">
-            ${statusIcon(st, 14)}${escapeHtml(st)}
+            ${escapeHtml(st)}
             <button type="button" onclick="removeStatusEffect(${idx})" class="text-red-400 hover:text-red-200 font-bold">✕</button>
         </span>
     `).join('');
@@ -382,11 +382,10 @@ window.onPortraitInput = function() {
 };
 
 window.onCharacterInput = function() {
-    renderKitShowroom();
     markDirtyAndSave();
 };
 
-// Calculadora da ficha: o dano gasta primeiro o Escudo e depois o PV (igual ao painel do Mestre).
+// Calculadora da ficha: dano/cura na Vida, gastar/recuperar Chakra.
 window.applyVitalsCalc = function(action) {
     const amountInput = document.getElementById('vitals-calc-amount');
     const feedback = document.getElementById('vitals-calc-feedback');
@@ -399,48 +398,38 @@ window.applyVitalsCalc = function(action) {
 
     const pvInput = document.getElementById('current-pv');
     const ppInput = document.getElementById('current-pp');
-    const shieldInput = document.getElementById('current-shield');
     const maxPv = parseInt(document.getElementById('max-pv').innerText, 10) || 0;
     const maxPp = parseInt(document.getElementById('max-pp').innerText, 10) || 0;
     let pv = parseInt(pvInput.value, 10) || 0;
     let pp = parseInt(ppInput.value, 10) || 0;
-    let shield = parseInt(shieldInput.value, 10) || 0;
     let message = '';
 
     if (action === 'damage') {
-        const absorbed = Math.min(shield, amount);
-        const pvBefore = pv;
-        shield -= absorbed;
-        pv = Math.max(0, pv - (amount - absorbed));
-        message = absorbed > 0
-            ? `Escudo absorveu ${absorbed}${shield === 0 ? ' e quebrou' : ''}. PV ${pvBefore} → ${pv}.`
-            : `Sofreu ${amount} de dano. PV ${pvBefore} → ${pv}.`;
+        const before = pv;
+        pv = Math.max(0, pv - amount);
+        message = `Sofreu ${amount} de dano. Vida ${before} → ${pv}.`;
         if (pv === 0) message += ' Caído!';
     } else if (action === 'heal') {
         const before = pv;
         pv = Math.min(maxPv, pv + amount);
-        message = `Curou ${pv - before}. PV ${before} → ${pv}${pv === maxPv ? ' (cheio)' : ''}.`;
-    } else if (action === 'shield') {
-        shield += amount;
-        message = `Escudo +${amount}. Escudo agora: ${shield}.`;
+        message = `Curou ${pv - before}. Vida ${before} → ${pv}${pv === maxPv ? ' (cheia)' : ''}.`;
     } else if (action === 'spend-pp') {
         if (amount > pp) {
-            feedback.textContent = `PP insuficiente: você tem ${pp}, precisa de ${amount}.`;
+            feedback.textContent = `Chakra insuficiente: você tem ${pp}, precisa de ${amount}.`;
             return;
         }
         pp -= amount;
-        message = `Gastou ${amount} PP. PP agora: ${pp}.`;
+        message = `Gastou ${amount} de chakra. Chakra agora: ${pp}.`;
     } else if (action === 'restore-pp') {
         const before = pp;
         pp = Math.min(maxPp, pp + amount);
-        message = `Recuperou ${pp - before} PP. PP agora: ${pp}.`;
+        message = `Recuperou ${pp - before} de chakra. Chakra agora: ${pp}.`;
     } else {
         return;
     }
 
     pvInput.value = pv;
     ppInput.value = pp;
-    shieldInput.value = shield;
     amountInput.value = '';
     feedback.textContent = message;
     onVitalsInput();
@@ -448,46 +437,113 @@ window.applyVitalsCalc = function(action) {
 
 window.onVitalsInput = function() {
     updateVitalProgressBars();
-    renderKitShowroom();
+    if (typeof updateJutsuChakra === 'function') updateJutsuChakra();
     markDirtyAndSave();
 };
 
-// Os seletores de Caminho/Elemento ficam no editor do kit: mudam o kit ativo.
-window.onPathChange = function() {
-    if (!canEditKitForm()) { applyActiveKitToSheet(); return; }
-    window.characterKit.path = document.getElementById('entity-path').value;
-    calculateVitals();
-    clampVitalsToMax();
-    renderKitLibrary();
-    renderKitShowroom();
-    markDirtyAndSave();
-};
-
-window.onElementChange = function() {
-    if (!canEditKitForm()) { applyActiveKitToSheet(); return; }
-    window.characterKit.element = document.getElementById('char-element').value;
-    updateElementInfoUI();
-    renderKitLibrary();
-    renderKitShowroom();
-    markDirtyAndSave();
-};
-
-// Cor de destaque do visual (variável CSS --ac em style.css) para cada elemento.
-// A tabela fica em icons.js (estilo Honkai: Star Rail) para os ícones usarem as mesmas cores.
+// ================= ELEMENTO =================
+// Sorteado no dado (com o narrador presente: vai para o feed do Mestre)
+// ou definido pelo clã. window.elementSource: 'sorteio' | 'clã' | ''.
 const elementAccentColors = window.elementColors;
-const icon = (name, size) => window.JornadaIcons.element(name, size);
-const statusIcon = (statusName, size) => window.JornadaIcons.forStatus(statusName, size);
+const icon = (name, size) => window.ShinobiIcons.element(name, size);
+window.elementSource = '';
+
+function renderElementOptions() {
+    const select = document.getElementById('char-element');
+    if (!select || select.options.length) return;
+    select.innerHTML = '<option value="">—</option>' +
+        window.allElementsList.map(el => `<option value="${el}">${el}</option>`).join('');
+}
+
+function setElement(name, source) {
+    renderElementOptions();
+    document.getElementById('char-element').value = name || '';
+    window.elementSource = name ? (source || '') : '';
+    updateElementInfoUI();
+}
 
 function updateElementInfoUI() {
-    const elName = document.getElementById('char-element').value || "Físico";
-    const elObj = window.elementsData[elName];
-    document.documentElement.style.setProperty('--ac', elementAccentColors[elName] || elementAccentColors["Físico"]);
-    const elementDisplay = document.getElementById('ficha-element-display');
-    if (elementDisplay) elementDisplay.innerHTML = `${icon(elName, 20)} ${escapeHtml(elName)}`;
-    const infoEl = document.getElementById('element-info-effect');
-    if (infoEl && elObj) {
-        infoEl.innerHTML = `<strong class="text-white">Efeito Especial • ${escapeHtml(elObj.effectName)}:</strong> ${escapeHtml(elObj.desc)}`;
+    renderElementOptions();
+    const elName = document.getElementById('char-element').value;
+    document.documentElement.style.setProperty('--ac', elementAccentColors[elName] || '#F47B20');
+    const display = document.getElementById('ficha-element-display');
+    if (display) display.innerHTML = elName ? `${icon(elName, 22)} ${escapeHtml(elName)}` : '<span class="text-zinc-500">Não definido</span>';
+    const source = document.getElementById('element-source');
+    if (source) {
+        source.textContent = !elName ? 'Sorteie com o narrador presente, ou escolha o elemento fixo do clã.'
+            : window.elementSource === 'sorteio' ? 'Sorteado no dado.'
+            : window.elementSource === 'clã' ? 'Definido pelo clã.' : '';
     }
+}
+
+window.rollElement = async function() {
+    const current = document.getElementById('char-element').value;
+    if (current && !(await askConfirm(`O elemento já é ${current}. Sortear de novo? A nova rolagem também vai para o feed do Mestre.`))) return;
+    const list = window.basicElements;
+    const roll = Math.floor(Math.random() * list.length) + 1;
+    const el = list[roll - 1];
+    setElement(el, 'sorteio');
+    markDirtyAndSave();
+    const charName = document.getElementById('char-name').value.trim() || 'Personagem';
+    document.getElementById('dice-result-content').innerHTML = `
+        <p class="text-sm text-zinc-500 italic">${escapeHtml(charName)}</p>
+        <p class="text-base text-zinc-300 uppercase">Sorteio de Elemento</p>
+        <p class="dice-number text-accent flex items-center justify-center gap-3">${icon(el, 56)} ${escapeHtml(el)}</p>
+        <p class="text-sm text-zinc-500 italic">1d${list.length} = ${roll} · ${list.map((e, i) => `${i + 1} ${e}`).join(' · ')}</p>
+    `;
+    document.getElementById('dice-modal').classList.remove('hidden');
+    applyDiceModalAnimation(false, false);
+    logPlayerRoll({ charName, type: 'Elemento', title: 'Sorteio de Elemento', total: el, details: `1d${list.length} = ${roll} → ${el}` });
+};
+
+window.onElementChosenByClan = function() {
+    const el = document.getElementById('char-element').value;
+    window.elementSource = el ? 'clã' : '';
+    updateElementInfoUI();
+    markDirtyAndSave();
+};
+
+// ================= ARTES NINJA (Taijutsu, Ninjutsu, Genjutsu) =================
+function artId(name) {
+    return 'art-' + name.toLowerCase();
+}
+
+function renderNinjaArts() {
+    const box = document.getElementById('ninja-arts');
+    if (!box || box.children.length) return;
+    box.innerHTML = window.ninjaArts.map(name => `
+        <div class="border border-zinc-800 p-4 rounded flex justify-between items-center gap-2">
+            <span class="font-bold uppercase tracking-wider text-sm">${name}</span>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustArt('${name}', -1)" class="w-8 h-8 border border-zinc-700 hover:border-white font-bold rounded">-</button>
+                <input type="number" id="${artId(name)}" value="0" min="0" max="99" onchange="markDirtyAndSave()" class="w-12 text-center p-1 border rounded text-sm">
+                <button type="button" onclick="adjustArt('${name}', 1)" class="w-8 h-8 border border-zinc-700 hover:border-white font-bold rounded">+</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+window.adjustArt = function(name, delta) {
+    const input = document.getElementById(artId(name));
+    input.value = Math.max(0, Math.min(99, (parseInt(input.value, 10) || 0) + delta));
+    markDirtyAndSave();
+};
+
+function getNinjaArtsData() {
+    const out = {};
+    window.ninjaArts.forEach(name => {
+        const input = document.getElementById(artId(name));
+        out[name] = input ? parseInt(input.value, 10) || 0 : 0;
+    });
+    return out;
+}
+
+function setNinjaArtsData(data) {
+    renderNinjaArts();
+    window.ninjaArts.forEach(name => {
+        const input = document.getElementById(artId(name));
+        if (input) input.value = data && data[name] !== undefined ? data[name] : 0;
+    });
 }
 
 window.switchTab = function(tab) {
@@ -495,7 +551,8 @@ window.switchTab = function(tab) {
     const inactiveClass = "flex-1 md:flex-none px-4 py-2 text-xs md:text-sm uppercase tracking-wider font-bold border border-zinc-700 bg-black text-white hover:border-white transition";
 
     // Cada aba: id da seção e do botão.
-    const tabs = ['player', 'kit', 'talents', 'npcs', 'master'];
+    const tabs = ['player', 'jutsus', 'talents', 'npcs', 'master'];
+    if (tab === 'kit') tab = 'jutsus';
     if (!tabs.includes(tab)) tab = 'player';
 
     tabs.forEach(t => {
@@ -506,7 +563,7 @@ window.switchTab = function(tab) {
     });
 
     if (tab === 'player') document.querySelectorAll('.inv-desc').forEach(autoGrowTextarea);
-    else if (tab === 'kit') renderKitShowroom();
+    else if (tab === 'jutsus' && typeof renderJutsus === 'function') renderJutsus();
     else if (tab === 'talents' && typeof renderTalents === 'function') renderTalents();
     else if (tab === 'npcs' && typeof startNpcSync === 'function') startNpcSync();
 };
@@ -537,43 +594,42 @@ function renderSkillsInputs() {
     }
 }
 
-function calculateMaxVitalsForData(level, pathName, vigor, mente) {
-    level = parseInt(level, 10) || 1;
-    vigor = parseAttrValue(vigor);
-    mente = parseAttrValue(mente);
-    const path = window.entityPathsData[pathName] || window.entityPathsData["A Guerra"];
+// Vida = (Vigor + Fortitude) x 20 · Chakra = perícia Chakra x 100
+function calculateMaxVitalsForData(vigor, fortitude, chakra) {
+    const r = window.vitalRules;
+    return {
+        maxPv: (parseAttrValue(vigor) + parseAttrValue(fortitude)) * r.lifePerPoint,
+        maxPp: parseAttrValue(chakra) * r.chakraPerPoint
+    };
+}
 
-    let totalPv = path.pvBase + (vigor * 50);
-    for (let k = 2; k <= level; k++) {
-        let vigorMultiplier = (k - 1) * 10;
-        totalPv += path.pvGain + (vigor * vigorMultiplier);
-    }
-
-    let totalPp = path.ppBase + (mente * 20);
-    for (let k = 2; k <= level; k++) {
-        let menteMultiplier = (k - 1) * 5;
-        totalPp += path.ppGain + (mente * menteMultiplier);
-    }
-
-    return { maxPv: totalPv, maxPp: totalPp, path };
+// Os mesmos valores a partir de uma ficha salva (painel do Mestre).
+function maxVitalsOfSavedCharacter(p) {
+    const skills = p.skills || {};
+    return calculateMaxVitalsForData(p.attrVigor, skills[getSafeSkillId('Fortitude')], skills[getSafeSkillId('Chakra')]);
 }
 
 window.calculateVitals = function() {
-    const level = parseInt(document.getElementById('char-level').value, 10) || 1;
-    const pathName = document.getElementById('entity-path').value;
-    const vigor = parseAttrValue(document.getElementById('attr-vigor').value);
-    const mente = parseAttrValue(document.getElementById('attr-mente').value);
-
-    const { maxPv, maxPp, path } = calculateMaxVitalsForData(level, pathName, vigor, mente);
-
+    const vigor = document.getElementById('attr-vigor').value;
+    const fortitude = (document.getElementById(getSafeSkillId('Fortitude')) || {}).value;
+    const chakra = (document.getElementById(getSafeSkillId('Chakra')) || {}).value;
+    const { maxPv, maxPp } = calculateMaxVitalsForData(vigor, fortitude, chakra);
     document.getElementById('max-pv').innerText = maxPv;
     document.getElementById('max-pp').innerText = maxPp;
-    document.getElementById('path-info-pv').innerText = `PV Base: ${path.pvBase} | Ganho/Nível: +${path.pvGain}`;
-    document.getElementById('path-info-pp').innerText = `PP Base: ${path.ppBase} | Ganho/Nível: +${path.ppGain}`;
-    const pathDisplay = document.getElementById('ficha-path-display');
-    if (pathDisplay) pathDisplay.textContent = pathName || 'A Guerra';
     updateVitalProgressBars();
+    if (typeof updateJutsuChakra === 'function') updateJutsuChakra();
 };
+
+// Quando o máximo cai (ex.: tirou um ponto de Vigor), a Vida/Chakra atual não passa dele.
+function clampVitalsToMax() {
+    const pv = document.getElementById('current-pv');
+    const pp = document.getElementById('current-pp');
+    const maxPv = parseInt(document.getElementById('max-pv').innerText, 10) || 0;
+    const maxPp = parseInt(document.getElementById('max-pp').innerText, 10) || 0;
+    if ((parseInt(pv.value, 10) || 0) > maxPv) pv.value = maxPv;
+    if ((parseInt(pp.value, 10) || 0) > maxPp) pp.value = maxPp;
+    updateVitalProgressBars();
+}
 
 window.adjustAttribute = function(attrName, amount) {
     const input = document.getElementById(`attr-${attrName}`);
@@ -626,6 +682,7 @@ window.adjustSkill = function(skillId, amount) {
     if (val > maxSkill) val = maxSkill;
     input.value = val;
     validateSkills();
+    clampVitalsToMax();
     markDirtyAndSave();
 };
 
@@ -642,6 +699,7 @@ window.validateSkills = function() {
             }
         });
     }
+    calculateVitals();
 };
 
 function updateLimitsUI() {

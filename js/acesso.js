@@ -1,6 +1,6 @@
 'use strict';
 // Acesso às fichas: lista "Abrir Ficha", PIN por ficha e trava contra salvar por cima de outra ficha.
-// Faz parte do site do Jornada RPG: todos os arquivos em js/ compartilham as mesmas
+// Faz parte da Ficha Shinobi: todos os arquivos em js/ compartilham as mesmas
 // variáveis e funções globais (carregados em ordem pelo index.html).
 //
 // O PIN não é segurança de banco (o Firestore continua aberto para as fichas, como
@@ -214,14 +214,12 @@ window.openFichaPicker = async function() {
         snap.forEach(d => {
             if (!isValidCharId(d.id)) return; // IDs antigos com caracteres perigosos ficam de fora
             const c = d.data();
-            const active = Array.isArray(c.kits) ? (c.kits.find(k => k.id === c.activeKitId) || c.kits[0]) : null;
             fichaPickerItems.push({
                 id: d.id,
                 name: c.charName || '',
                 player: c.playerName || '',
-                level: c.charLevel || '1',
-                path: (active && active.path) || c.entityPath || '',
-                element: (active && active.element) || c.charElement || 'Físico',
+                clan: c.charClan || '',
+                element: c.charElement || '',
                 portrait: c.charPortrait || '',
                 locked: !!c.pinHash
             });
@@ -252,7 +250,7 @@ window.renderFichaPicker = function() {
             <span class="ficha-pick-thumb">${isImageSource(f.portrait) ? `<img ${imgSrcAttr(f.portrait)} alt="">` : icon(f.element, 24)}</span>
             <span class="min-w-0 flex-1 text-left">
                 <span class="monster-title block text-2xl text-white truncate">${f.locked ? '🔒 ' : ''}${escapeHtml(f.name || 'Sem nome')}</span>
-                <span class="block text-xs italic text-zinc-400 truncate">${f.player ? 'de ' + escapeHtml(f.player) + ' · ' : ''}Nv ${escapeHtml(String(f.level))}${f.path ? ' · ' + escapeHtml(f.path) : ''}</span>
+                <span class="block text-xs italic text-zinc-400 truncate">${f.player ? 'de ' + escapeHtml(f.player) + ' · ' : ''}${f.clan ? 'Clã ' + escapeHtml(f.clan) : 'sem clã'}${f.element ? ' · ' + escapeHtml(f.element) : ''}</span>
                 <span class="block text-[11px] text-zinc-600 truncate">ID: ${escapeHtml(f.id)}</span>
             </span>
         </button>

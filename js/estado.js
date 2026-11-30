@@ -1,24 +1,17 @@
 'use strict';
 // Estado global, janela de confirmação e notificações (toasts).
-// Faz parte do site do Jornada RPG: todos os arquivos em js/ compartilham as mesmas
+// Faz parte da Ficha Shinobi: todos os arquivos em js/ compartilham as mesmas
 // variáveis e funções globais (carregados em ordem pelo index.html).
 
 window.currentGlobalMaxAttr = 5;
 window.currentGlobalMaxSkill = 20;
 window.importedPlayers = [];
 window.activeStatusEffects = [];
-// Biblioteca de kits: preenchida por resetKitLibrary() / loadKitLibraryFromData().
-window.characterKits = [];
-window.activeKitId = null;
-window.kitLibraryUnlocked = false;
-window.characterKit = { title: "", customQuote: "", bannerUrl: "", passives: [], skills: [] };
-window.isEditingKit = false;
 
 // Master Combat State
 window.initiativeState = { round: 1, turnIndex: 0, list: [] };
 window.masterNpcs = [];
 
-const allElementsList = ["Físico", "Fogo", "Água", "Terra", "Vento", "Raio", "Gelo", "Luz", "Vazio"];
 
 let rollsUnsubscribe = null;
 let charRealtimeUnsubscribe = null;
@@ -71,7 +64,7 @@ window.showToast = function(message, type = 'info') {
 // ================= IMAGENS ENVIADAS DO APARELHO =================
 // Cada imagem enviada é reduzida, comprimida e guardada num documento próprio da
 // coleção "images" do Firestore (1 imagem = 1 documento, até ~1 MB cada).
-// A ficha guarda só a referência "img:<id>", por isso um kit pode ter dezenas de imagens.
+// A ficha guarda só a referência "img:<id>", por isso a ficha pode ter várias imagens.
 // Também são aceitos links (http/https) e, por compatibilidade, imagens antigas
 // guardadas direto na ficha (data:image/...).
 const IMAGE_DATA_URL_PATTERN = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;

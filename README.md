@@ -1,13 +1,15 @@
 # Ficha Shinobi — Naruto RPG
 
-Ficha de personagem, kit de habilidades, talentos, NPCs da lore e painel do mestre
-para o RPG de Naruto do servidor. Feito a partir do Jornada RPG.
+Ficha de personagem, jutsus, talentos, NPCs da lore e painel do mestre
+para o RPG Mundo Shinobi (Naruto) do servidor.
 
-- **Ficha**: atributos, perícias, PV/chakra, inventário, rolagens e anotações.
-- **Kit**: habilidades e passivas do personagem.
-- **Talentos**: os talentos que formam o ninja (salvos dentro da ficha).
+- **Ficha**: nome, clã, elemento (sorteado ou do clã), Vida e Chakra calculados,
+  atributos, perícias, Taijutsu/Ninjutsu/Genjutsu, inventário, rolagens e anotações.
+  - Vida = (Vigor + Fortitude) × 20 · Chakra = perícia Chakra × 100
+- **Jutsus**: técnicas com custo de chakra e dados; "Usar" gasta o chakra e rola.
+- **Talentos**: 10 pontos para distribuir; a lista do sistema fica em `data.js` (`talentCatalog`).
 - **NPCs**: lore compartilhada do grupo, todo mundo vê e edita em tempo real.
-- **Mestre**: iniciativa, inimigos, PV dos jogadores e feed de rolagens.
+- **Mestre**: iniciativa, inimigos, Vida/Chakra dos jogadores e feed de rolagens.
 
 ## Firebase
 1. Troque o `firebaseConfig` em `js/firebase.js` pelo do seu projeto.

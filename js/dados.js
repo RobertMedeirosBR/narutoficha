@@ -1,6 +1,6 @@
 'use strict';
 // Rolagens de dados e janela de resultado (crítico / falha).
-// Faz parte do site do Jornada RPG: todos os arquivos em js/ compartilham as mesmas
+// Faz parte da Ficha Shinobi: todos os arquivos em js/ compartilham as mesmas
 // variáveis e funções globais (carregados em ordem pelo index.html).
 
 // ================= DICE ROLLING =================
@@ -57,17 +57,8 @@ function applyDiceModalAnimation(isCrit, isFumble) {
     if (isFumble) box.classList.add('modal-fumble-shake');
 }
 
-function buildCriticalBannerHtml(isCrit, isFumble) {
-    if (isCrit) {
-        const elName = document.getElementById('char-element').value || "Físico";
-        const elObj = window.elementsData[elName] || window.elementsData["Físico"];
-        return `
-            <div class="p-3 mt-4 border-t border-accent text-left space-y-1">
-                <p class="text-sm text-accent uppercase flex items-center justify-center gap-2">${icon(elName, 18)} ${escapeHtml(elName)} · ${escapeHtml(elObj.effectName)}</p>
-                <p class="text-sm text-zinc-300 italic text-center">${escapeHtml(elObj.desc)}</p>
-            </div>
-        `;
-    }
+// Crítico (20 natural) e falha (1 natural) aparecem no número; o sistema não tem efeito extra por elemento.
+function buildCriticalBannerHtml() {
     return '';
 }
 

@@ -1,6 +1,6 @@
 'use strict';
 // Início da página.
-// Faz parte do site do Jornada RPG: todos os arquivos em js/ compartilham as mesmas
+// Faz parte da Ficha Shinobi: todos os arquivos em js/ compartilham as mesmas
 // variáveis e funções globais (carregados em ordem pelo index.html).
 
 // Inicia o login e prepara a página depois de todos os arquivos carregarem.
@@ -8,23 +8,23 @@ startAuthListener();
 
 // ================= INITIALIZATION =================
 window.addEventListener('DOMContentLoaded', async () => {
-    resetKitLibrary();
-    applyActiveKitToSheet();
-    renderKitLibrary();
     renderSkillsInputs();
+    renderNinjaArts();
+    setElement('', '');
     calculateVitals();
-    updateElementInfoUI();
+    document.getElementById('current-pv').value = document.getElementById('max-pv').innerText;
+    document.getElementById('current-pp').value = document.getElementById('max-pp').innerText;
     renderStatusEffects();
     renderRollHistory();
     renderInventory();
+    renderJutsus();
+    renderTalents();
     validateAttributes();
     validateSkills();
     updateVitalProgressBars();
-    renderKitShowroom();
-    // Espera saber se é o Mestre (mostra a biblioteca de kits e o painel ao vivo).
+    // Espera saber se é o Mestre (para abrir o painel ao vivo).
     await authReady;
     restoreLocalDraft();
-    renderKitLibrary();
     loadGlobalSettings();
     if (isMasterSession) masterLoadAllCloud(true);
 });

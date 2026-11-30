@@ -86,9 +86,9 @@ body {
     font-family: var(--font-corpo);
     color: var(--ink);
     background:
-        radial-gradient(ellipse 55% 45% at 100% 0%, rgba(255, 255, 255, 0.35), transparent 70%),
-        radial-gradient(ellipse 60% 45% at 0% 100%, color-mix(in srgb, var(--ac) 30%, transparent), transparent 70%),
-        linear-gradient(160deg, #FFDA4F 0%, #FFCB2E 55%, #FFBA26 100%);
+        radial-gradient(ellipse 60% 45% at 0% 0%, color-mix(in srgb, var(--nr-amarelo) 35%, transparent), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 100% 100%, color-mix(in srgb, var(--ac) 18%, transparent), transparent 70%),
+        #FFF8EC;
     background-attachment: fixed;
 }
 
@@ -310,3 +310,38 @@ button.bg-white:hover, .pin-btn-primary:hover { background-color: #FF8C33 !impor
 .fixed.inset-0.bg-black\/85,
 .fixed.inset-0.bg-black\/80,
 .fixed.inset-0.bg-black\/60 { background-color: rgba(45, 28, 6, 0.55); }
+
+/* ---------- Talentos: pontos e lista ---------- */
+.talent-points {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.5rem 1rem; border-radius: 10px;
+    background: var(--nr-laranja); color: #fff;
+    box-shadow: 0 3px 0 var(--nr-laranja-esc);
+}
+.talent-points.over { background: #C8372D; box-shadow: 0 3px 0 #7F1B14; }
+.talent-points-num { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; }
+.talent-points-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.2; }
+.talent-points-label small { font-weight: 600; text-transform: none; letter-spacing: 0; opacity: 0.85; }
+.talent-cost { display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; border: 1px solid #D9A033; border-radius: 6px; padding: 0 0.4rem; }
+.talent-cost input[type=number] { width: 2.4rem; text-align: center; border: 0; font-family: var(--font-display); font-size: 1.3rem; }
+.talent-cost span { font-size: 0.7rem; font-weight: 800; color: var(--muted); }
+.talent-option {
+    display: flex; align-items: center; gap: 0.6rem; text-align: left;
+    padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 8px; background: #FFF4C9;
+}
+.talent-option:hover:not(:disabled) { border-color: var(--nr-laranja); }
+.talent-option.owned { opacity: 0.55; cursor: default; }
+.talent-option-cost {
+    flex-shrink: 0; width: 2.2rem; height: 2.2rem; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--nr-azul); color: #fff; font-family: var(--font-display); font-size: 1.15rem;
+}
+
+/* ---------- Jutsus ---------- */
+.jutsu-card { border-left: 4px solid var(--nr-azul); }
+.jutsu-card[data-cat="Taijutsu"] { border-left-color: #2E8B57; }
+.jutsu-card[data-cat="Ninjutsu"] { border-left-color: var(--nr-laranja); }
+.jutsu-card[data-cat="Genjutsu"] { border-left-color: #7A4FD1; }
+
+/* ---------- Regras ---------- */
+.rules-title { font-family: var(--font-titulo); font-size: 1.6rem; color: var(--nr-laranja-esc); text-shadow: 1px 1px 0 var(--nr-amarelo); }

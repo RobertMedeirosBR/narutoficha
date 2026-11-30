@@ -1,38 +1,57 @@
 'use strict';
 // Aba Talentos: os talentos que formam o personagem.
-// Ficam dentro da ficha (campo "talents" em getCharacterData), então salvam
-// junto com ela, na nuvem e no rascunho local.
-// As categorias são provisórias: trocar quando o sistema do Discord chegar.
+// Todo personagem começa com 10 pontos (data.js > talentPointsStart) e cada talento tem um custo.
+// Ficam dentro da ficha (campo "talents" em getCharacterData).
+// A lista do sistema fica em data.js > talentCatalog; também dá para escrever um talento à mão.
 
-window.talentCategories = ['Origem', 'Treinamento', 'Dom', 'Técnica', 'Outro'];
 window.talents = [];
-let talentFilter = 'Todos';
 
 function normalizeTalent(t) {
     t = t || {};
     return {
         name: String(t.name || ''),
-        category: window.talentCategories.includes(t.category) ? t.category : window.talentCategories[0],
-        requirement: String(t.requirement || ''),
+        cost: Math.max(0, parseInt(t.cost, 10) || 0),
         desc: String(t.desc || '')
     };
 }
 
-window.addTalent = function() {
-    const category = talentFilter !== 'Todos' ? talentFilter : window.talentCategories[0];
-    window.talents.unshift(normalizeTalent({ category }));
+function talentPointsUsed() {
+    return window.talents.reduce((sum, t) => sum + (t.cost || 0), 0);
+}
+
+function updateTalentPoints() {
+    const total = window.talentPointsStart;
+    const used = talentPointsUsed();
+    const left = total - used;
+    const el = document.getElementById('talent-points');
+    if (!el) return;
+    el.classList.toggle('over', left < 0);
+    el.innerHTML = `
+        <span class="talent-points-num">${left}</span>
+        <span class="talent-points-label">${left < 0 ? 'pontos acima do limite' : `ponto${left === 1 ? '' : 's'} livre${left === 1 ? '' : 's'}`}<br><small>${used} de ${total} usados</small></span>
+    `;
+}
+
+window.addTalent = function(fromCatalog) {
+    const base = fromCatalog !== undefined ? window.talentCatalog[fromCatalog] : null;
+    if (base && window.talents.some(t => t.name === base.name)) {
+        showToast(`"${base.name}" já está na ficha.`, 'info');
+        return;
+    }
+    window.talents.push(normalizeTalent(base || {}));
     renderTalents();
     markDirtyAndSave();
-    const first = document.querySelector('[data-talent-name="0"]');
-    if (first) first.focus();
+    if (!base) {
+        const last = document.querySelector(`[data-talent-name="${window.talents.length - 1}"]`);
+        if (last) last.focus();
+    }
 };
 
 window.updateTalent = function(idx, field, value) {
     const t = window.talents[idx];
     if (!t) return;
-    t[field] = value;
-    if (field === 'category') renderTalents();
-    else updateTalentCount();
+    t[field] = field === 'cost' ? Math.max(0, parseInt(value, 10) || 0) : value;
+    if (field === 'cost') updateTalentPoints();
     markDirtyAndSave();
 };
 
@@ -45,54 +64,49 @@ window.removeTalent = async function(idx) {
     markDirtyAndSave();
 };
 
-window.setTalentFilter = function(cat) {
-    talentFilter = cat;
-    renderTalents();
-};
-
-function updateTalentCount() {
-    const el = document.getElementById('talent-count');
-    if (el) el.textContent = `${window.talents.length} talento${window.talents.length === 1 ? '' : 's'}`;
+function renderTalentCatalog() {
+    const box = document.getElementById('talent-catalog');
+    if (!box) return;
+    if (!window.talentCatalog.length) {
+        box.innerHTML = '<p class="text-sm italic text-zinc-500">A lista de talentos do sistema ainda não foi cadastrada. Por enquanto, use "+ Talento à mão" e escreva o nome e o custo.</p>';
+        return;
+    }
+    const left = window.talentPointsStart - talentPointsUsed();
+    box.innerHTML = window.talentCatalog.map((t, i) => {
+        const owned = window.talents.some(x => x.name === t.name);
+        const tooExpensive = !owned && t.cost > left;
+        return `
+            <button type="button" class="talent-option${owned ? ' owned' : ''}" ${owned ? 'disabled' : ''} onclick="addTalent(${i})" title="${escapeHtml(t.desc || '')}">
+                <span class="talent-option-cost">${t.cost}</span>
+                <span class="min-w-0">
+                    <span class="block font-bold">${escapeHtml(t.name)}${owned ? ' ✓' : ''}</span>
+                    ${t.desc ? `<span class="block text-xs text-zinc-400 truncate">${escapeHtml(t.desc)}</span>` : ''}
+                    ${tooExpensive ? '<span class="block text-[11px] text-red-400">pontos insuficientes</span>' : ''}
+                </span>
+            </button>`;
+    }).join('');
 }
 
 window.renderTalents = function() {
+    updateTalentPoints();
+    renderTalentCatalog();
     const list = document.getElementById('talent-list');
-    const filterBar = document.getElementById('talent-filter');
     if (!list) return;
-    updateTalentCount();
-
-    const counts = {};
-    window.talents.forEach(t => { counts[t.category] = (counts[t.category] || 0) + 1; });
-    filterBar.innerHTML = ['Todos', ...window.talentCategories].map(cat => {
-        const n = cat === 'Todos' ? window.talents.length : (counts[cat] || 0);
-        const on = cat === talentFilter;
-        return `<button type="button" onclick="setTalentFilter('${cat}')" class="talent-chip${on ? ' on' : ''}">${escapeHtml(cat)} <span>${n}</span></button>`;
-    }).join('');
-
-    const shown = window.talents
-        .map((t, idx) => ({ t, idx }))
-        .filter(({ t }) => talentFilter === 'Todos' || t.category === talentFilter);
-
-    if (!shown.length) {
-        list.innerHTML = `<p class="text-sm italic text-zinc-500 md:col-span-2">${window.talents.length
-            ? 'Nenhum talento nessa categoria.'
-            : 'Nenhum talento ainda. Clique em "+ Adicionar Talento" para começar a montar o seu ninja.'}</p>`;
+    if (!window.talents.length) {
+        list.innerHTML = '<p class="text-sm italic text-zinc-500 md:col-span-2">Nenhum talento escolhido ainda.</p>';
         return;
     }
-
-    list.innerHTML = shown.map(({ t, idx }) => `
+    list.innerHTML = window.talents.map((t, idx) => `
         <article class="inv-card talent-card">
             <header class="flex items-start gap-3">
                 <input type="text" value="${escapeHtml(t.name)}" placeholder="Nome do talento" aria-label="Nome do talento" class="inv-name" data-talent-name="${idx}" oninput="updateTalent(${idx}, 'name', this.value)">
+                <label class="talent-cost" title="Custo em pontos de talento">
+                    <input type="number" min="0" max="99" value="${t.cost}" aria-label="Custo" oninput="updateTalent(${idx}, 'cost', this.value)">
+                    <span>pts</span>
+                </label>
                 <button type="button" onclick="removeTalent(${idx})" aria-label="Remover talento" title="Remover talento" class="inv-remove">✕</button>
             </header>
-            <div class="flex flex-wrap gap-2 items-center">
-                <select aria-label="Categoria" class="text-xs p-1" onchange="updateTalent(${idx}, 'category', this.value)">
-                    ${window.talentCategories.map(c => `<option${c === t.category ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('')}
-                </select>
-                <input type="text" value="${escapeHtml(t.requirement)}" placeholder="Requisito / custo" aria-label="Requisito ou custo" class="text-xs flex-1 min-w-[120px]" oninput="updateTalent(${idx}, 'requirement', this.value)">
-            </div>
-            <textarea rows="3" placeholder="O que o talento faz, de onde veio, como entra na história..." aria-label="Descrição do talento" class="inv-desc" oninput="updateTalent(${idx}, 'desc', this.value); autoGrowTextarea(this)">${escapeHtml(t.desc)}</textarea>
+            <textarea rows="2" placeholder="O que o talento dá ao personagem..." aria-label="Descrição do talento" class="inv-desc" oninput="updateTalent(${idx}, 'desc', this.value); autoGrowTextarea(this)">${escapeHtml(t.desc)}</textarea>
         </article>
     `).join('');
     list.querySelectorAll('.inv-desc').forEach(autoGrowTextarea);

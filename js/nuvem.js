@@ -1,6 +1,6 @@
 'use strict';
 // Configurações globais, salvamento automático e salvar/carregar/apagar fichas na nuvem.
-// Faz parte do site do Jornada RPG: todos os arquivos em js/ compartilham as mesmas
+// Faz parte da Ficha Shinobi: todos os arquivos em js/ compartilham as mesmas
 // variáveis e funções globais (carregados em ordem pelo index.html).
 
 // ================= GLOBAL SETTINGS & REALTIME SYNC =================
@@ -44,14 +44,10 @@ function subscribeToCharacterRealtime(charId) {
             if (activeEl !== 'current-pp' && cloudData.currentPp !== undefined) {
                 document.getElementById('current-pp').value = cloudData.currentPp;
             }
-            if (activeEl !== 'current-shield' && cloudData.currentShield !== undefined) {
-                document.getElementById('current-shield').value = cloudData.currentShield;
-            }
             if (Array.isArray(cloudData.statusEffects)) {
                 window.activeStatusEffects = cloudData.statusEffects;
                 renderStatusEffects();
             }
-            // Mudanças do Mestre na biblioteca (liberar formas, nova forma, trocar forma).
             // Ignora ecos das próprias gravações e não pisa em edições locais ainda por salvar.
             if (!docSnap.metadata.hasPendingWrites && !cloudAutoSaveTimer) {
                 // PIN criado/trocado/removido noutro aparelho.
@@ -59,24 +55,9 @@ function subscribeToCharacterRealtime(charId) {
                     window.currentPinHash = cloudData.pinHash || '';
                     updatePinUI();
                 }
-                const unlockChanged = !!cloudData.kitLibraryUnlocked !== !!window.kitLibraryUnlocked;
-                window.kitLibraryUnlocked = !!cloudData.kitLibraryUnlocked;
-                const cloudKits = Array.isArray(cloudData.kits) ? cloudData.kits : null;
-                const cloudActive = cloudKits ? cloudKits.find(k => k.id === cloudData.activeKitId) : null;
-                const formChanged = cloudActive && (
-                    cloudActive.path !== window.characterKit.path ||
-                    cloudActive.element !== window.characterKit.element ||
-                    (cloudActive.pathChosen !== undefined && !!cloudActive.pathChosen !== !!window.characterKit.pathChosen));
-                if (cloudKits && (cloudData.activeKitId !== window.activeKitId || cloudKits.length !== window.characterKits.length || formChanged)) {
-                    loadKitLibraryFromData(cloudData);
-                    applyActiveKitToSheet();
-                    refreshKitViews();
-                } else if (unlockChanged) {
-                    renderKitLibrary();
-                }
             }
             updateVitalProgressBars();
-            renderKitShowroom();
+            updateJutsuChakra();
         }
     }, (e) => console.error("Erro na sincronização ao vivo da ficha:", e));
 }

@@ -1,6 +1,6 @@
 'use strict';
 // Login do Mestre (Firebase Auth) e validação do ID das fichas.
-// Faz parte do site do Jornada RPG: todos os arquivos em js/ compartilham as mesmas
+// Faz parte da Ficha Shinobi: todos os arquivos em js/ compartilham as mesmas
 // variáveis e funções globais (carregados em ordem pelo index.html).
 
 // ================= AUTENTICAÇÃO (Firebase Auth) =================
@@ -28,7 +28,6 @@ function startAuthListener() {
     onAuthStateChanged(auth, async (user) => {
         isMasterSession = await checkIsMaster(user);
         updateMasterAuthUI(user);
-        renderKitLibrary();
         updatePinUI(); // o Mestre edita qualquer ficha, mesmo com PIN
         authReadyResolve();
     });
