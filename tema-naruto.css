@@ -1,0 +1,312 @@
+/* =========================================================
+   Tema Naruto — carregado DEPOIS do style.css.
+   Papel claro, laranja do macacão, amarelo do cabelo, azul da bandana.
+   As classes do Tailwind (zinc, black, white...) usam variáveis de cor;
+   aqui elas são remapeadas para a paleta clara, sem mexer no HTML.
+   ========================================================= */
+@font-face {
+    font-family: 'Ninja Naruto';
+    src: url('fonts/njnaruto.ttf') format('truetype');
+    font-display: swap;
+}
+
+:root {
+    /* Paleta tirada da imagem de referência */
+    --nr-laranja: #F47B20;
+    --nr-laranja-esc: #C85A0C;
+    --nr-amarelo: #FFD23F;
+    --nr-papel: #FFF1BF;
+    --nr-papel-2: #FFE699;
+    --nr-azul: #2B4A9E;
+    --nr-terra: #D9A066;
+    --nr-verde: #6B8E4E;
+    --nr-tinta: #1C1A17;
+
+    --font-titulo: 'Ninja Naruto', 'Bangers', Impact, sans-serif;
+    --font-display: 'Bangers', Impact, sans-serif;
+    --font-corpo: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+
+    --ac: var(--nr-laranja);
+    --ink: var(--nr-tinta);
+    --muted: #6E5A43;
+    --faint: #9C8466;
+    --line: #E5B142;
+    --line-soft: #F3D27A;
+
+    /* --- Remapeamento das cores do Tailwind (escuro → claro) --- */
+    --color-black: #FFF6D6;
+    --color-white: var(--nr-tinta);
+    --color-zinc-950: #FFF4C9;
+    --color-zinc-900: #FFE79A;
+    --color-zinc-800: #E9B949;
+    --color-zinc-700: #D9A033;
+    --color-zinc-600: #B79B72;
+    --color-zinc-500: #8F7656;
+    --color-zinc-400: #6E5A43;
+    --color-zinc-300: #54442F;
+    --color-zinc-200: #3E3224;
+    --color-zinc-100: #2B231A;
+
+    --color-red-950: #FDECE8;
+    --color-red-900: #F3BFB4;
+    --color-red-800: #E49A8C;
+    --color-red-700: #B3261E;
+    --color-red-600: #C8372D;
+    --color-red-500: #C8372D;
+    --color-red-400: #B3261E;
+    --color-red-300: #9C2219;
+    --color-red-200: #7F1B14;
+
+    --color-amber-950: #FFF1DC;
+    --color-amber-900: #F6C487;
+    --color-amber-800: #EAA24F;
+    --color-amber-700: #D9771A;
+    --color-amber-600: #E8801F;
+    --color-amber-500: #F47B20;
+    --color-amber-400: #C85A0C;
+    --color-amber-300: #B0500B;
+    --color-amber-200: #8F4108;
+
+    --color-green-950: #EDF4E4;
+    --color-green-900: #BFD6A8;
+    --color-green-600: #4F7A35;
+    --color-green-400: #44702C;
+    --color-green-300: #3A6025;
+
+    --color-blue-950: #E7EDFA;
+    --color-blue-900: #B4C3EA;
+    --color-blue-500: #2B4A9E;
+    --color-blue-400: #2B4A9E;
+    --color-blue-300: #223D85;
+    --color-blue-200: #1A2F6A;
+}
+
+/* ---------- Base ---------- */
+body {
+    font-family: var(--font-corpo);
+    color: var(--ink);
+    background:
+        radial-gradient(ellipse 55% 45% at 100% 0%, rgba(255, 255, 255, 0.35), transparent 70%),
+        radial-gradient(ellipse 60% 45% at 0% 100%, color-mix(in srgb, var(--ac) 30%, transparent), transparent 70%),
+        linear-gradient(160deg, #FFDA4F 0%, #FFCB2E 55%, #FFBA26 100%);
+    background-attachment: fixed;
+}
+
+input, select, textarea, button { font-family: var(--font-corpo); }
+
+::selection { background: var(--nr-amarelo); color: var(--nr-tinta); }
+
+/* Faixa laranja/azul no topo, como a bandana */
+body::before {
+    content: "";
+    position: fixed; inset: 0 0 auto 0; height: 6px; z-index: 5;
+    background: linear-gradient(90deg, var(--nr-laranja) 0 70%, var(--nr-azul) 70% 100%);
+}
+
+/* ---------- Superfícies: cartões de papel com cantos levemente arredondados ---------- */
+.bg-zinc-950,
+.bg-zinc-950\/60 {
+    background-color: rgba(255, 244, 201, 0.88);
+}
+#kit-showroom-container { background-color: rgba(255, 244, 201, 0.95); }
+
+.border-zinc-800, .border-zinc-900 { border-color: var(--line); }
+.border-zinc-700, .border-zinc-600 { border-color: #D9A033; }
+
+.rounded, .rounded-sm, .rounded-md { border-radius: 6px; }
+.rounded-lg { border-radius: 10px; }
+
+/* Painéis principais ganham sombra de "papel" e borda inferior laranja */
+.max-w-6xl > div.bg-zinc-950,
+#view-player > div.bg-zinc-950,
+#view-kit > div.bg-zinc-950,
+#view-master > div.bg-zinc-950 {
+    box-shadow: 0 2px 0 var(--line), 0 10px 24px -14px rgba(120, 70, 20, 0.35);
+}
+
+/* ---------- Tipografia ---------- */
+.uppercase {
+    text-transform: uppercase;
+    font-variant: normal;
+    letter-spacing: 0.08em;
+}
+.uppercase.text-xs, .uppercase.text-\[10px\], .uppercase.text-\[11px\] { font-size: 0.72rem; }
+.uppercase.font-bold, h2.font-bold, h3.font-bold { font-weight: 800; }
+
+label { color: var(--muted); }
+
+/* Títulos de seção na fonte do Naruto */
+h2, h2.uppercase, h2.uppercase.text-xs,
+h3.uppercase.text-lg,
+#path-guide-content h4,
+#elements-guide-content h4,
+.monster-title,
+#char-name {
+    font-family: var(--font-titulo);
+    font-stretch: normal;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    text-transform: none;
+    color: var(--nr-laranja-esc);
+    -webkit-text-stroke: 0;
+    text-shadow: 1px 1px 0 var(--nr-amarelo);
+}
+#char-name { color: var(--nr-tinta); text-shadow: 2px 2px 0 var(--nr-amarelo); }
+
+h2::before {
+    content: "";
+    display: inline-block;
+    width: 0.62em; height: 0.62em;
+    margin-right: 0.45em;
+    vertical-align: 0.05em;
+    background: var(--ac);
+    /* espiral simples como marcador */
+    -webkit-mask: radial-gradient(circle, transparent 0 22%, #000 23% 38%, transparent 39% 55%, #000 56% 100%);
+    mask: radial-gradient(circle, transparent 0 22%, #000 23% 38%, transparent 39% 55%, #000 56% 100%);
+    border-radius: 50%;
+}
+
+/* Números grandes e nomes curtos em fonte de mangá */
+.font-display, #current-pv, #current-pp, #current-shield, #char-level,
+[id^="attr-"], #ficha-path-display, #ficha-element-display, .dice-number,
+.inv-card .inv-name, #roll-history-list .text-2xl,
+#kit-showroom-container h1, #kit-showroom-container h2,
+#kit-showroom-container h3, #kit-showroom-container h4 {
+    font-family: var(--font-display);
+    font-stretch: normal;
+    letter-spacing: 0.04em;
+}
+#kit-showroom-container .italic, .font-display-italic {
+    font-family: var(--font-corpo);
+    font-stretch: normal;
+    font-style: italic;
+}
+
+/* ---------- Campos ---------- */
+input[type="text"]:hover, input[type="number"]:hover,
+input[type="email"]:hover, input[type="password"]:hover { border-color: var(--nr-terra); }
+
+select, textarea {
+    background-color: #FFF9E0;
+    border-radius: 6px;
+}
+
+/* ---------- Botões ---------- */
+.hover\:border-white:hover { border-color: var(--ac); }
+.hover\:bg-zinc-900:hover { background-color: #FFE07A; }
+
+/* Aba ativa / botão claro do Jornada vira botão laranja */
+button.bg-white,
+.pin-btn-primary {
+    background-color: var(--nr-laranja) !important;
+    border-color: var(--nr-laranja-esc) !important;
+    color: #fff !important;
+    box-shadow: 0 3px 0 var(--nr-laranja-esc);
+}
+button.bg-white:hover, .pin-btn-primary:hover { background-color: #FF8C33 !important; }
+
+.pin-bar { background: rgba(255, 244, 201, 0.9); border-radius: 8px; }
+.pin-bar-locked { border-color: var(--nr-laranja); background: #FFF1DC; }
+.pin-btn { border: 1px solid #D9A033; border-radius: 6px; font-variant: normal; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ---------- Cartões internos ---------- */
+.monster-sheet, .inv-card { background: rgba(255, 244, 201, 0.92); border-radius: 8px; }
+.monster-portrait, .bestiary-thumb, .monster-mini,
+.kit-image-thumb, .portrait-frame { background: var(--nr-papel-2); border-radius: 8px; }
+.portrait-frame { border: 2px solid var(--nr-terra); }
+.monster-ability { border-left-color: var(--mc, var(--nr-laranja)); }
+
+.inv-card .inv-desc { color: #3E3224; }
+.inv-remove { color: #C8372D; }
+.inv-remove:hover { color: #8E241C; }
+
+/* ---------- Barras de PV / Chakra mais grossas ---------- */
+.vital-bar-bg { height: 8px; border-radius: 99px; background-color: #F3D27A; }
+.vital-bar-fill { border-radius: 99px; }
+.vital-bar-fill.bg-red-600 { background-color: #D9412F; }
+.vital-bar-fill.bg-blue-500 { background-color: var(--nr-azul); }
+
+/* ---------- Postura dos inimigos ---------- */
+.posture-cube { border-radius: 4px; }
+.posture-cube-active { background-color: var(--nr-tinta); border-color: var(--nr-tinta); color: var(--nr-papel); }
+.posture-cube-broken { border-color: #B79B72; color: #B79B72; }
+
+/* ---------- Rolagem ---------- */
+::-webkit-scrollbar-track { background: var(--nr-papel-2); }
+::-webkit-scrollbar-thumb { background: var(--nr-terra); border-radius: 99px; }
+
+/* Fundo animado (folhas) fica atrás de tudo */
+#bg-stars { opacity: 0.55; }
+
+/* Linhas de perícia: a fonte do corpo é mais larga que o Times; aperta o campo do número */
+.bg-black\/40 input[type="number"] { width: 2.1rem; font-size: 14px; }
+.bg-black\/40 > div:first-child { min-width: 0; }
+.bg-black\/40 > div:first-child span { overflow-wrap: anywhere; }
+.bg-black\/40 > div:last-child { flex-shrink: 0; gap: 2px; }
+
+/* ---------- Aba Talentos ---------- */
+.talent-chip {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid #D9A033;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: #FFF4C9;
+}
+.talent-chip span { opacity: 0.6; margin-left: 0.2rem; }
+.talent-chip:hover { border-color: var(--nr-laranja); }
+.talent-chip.on { background: var(--nr-laranja); border-color: var(--nr-laranja-esc); color: #fff; }
+.talent-card { border-left: 4px solid var(--nr-laranja); }
+
+/* ---------- Aba NPCs ---------- */
+.npc-card {
+    display: flex;
+    gap: 0.75rem;
+    text-align: left;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--rel, var(--nr-azul));
+    border-radius: 8px;
+    background: rgba(255, 244, 201, 0.92);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.npc-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgba(120, 70, 20, 0.5); }
+.npc-thumb, .npc-portrait-edit {
+    width: 4.5rem;
+    aspect-ratio: 3 / 4;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--nr-papel-2);
+    border: 1px solid #D9A033;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-titulo);
+    font-size: 2rem;
+    color: var(--nr-laranja-esc);
+}
+.npc-portrait-edit { width: 6rem; font-family: var(--font-corpo); font-size: 0.7rem; font-style: italic; color: var(--faint); }
+.npc-thumb img, .npc-portrait-edit img { width: 100%; height: 100%; object-fit: cover; }
+.npc-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.2rem; }
+.npc-name { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: 0.04em; line-height: 1.1; }
+.npc-meta { font-size: 0.78rem; color: var(--muted); }
+.npc-rel {
+    align-self: flex-start;
+    font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #fff; background: var(--rel, var(--nr-azul));
+    padding: 0.1rem 0.5rem; border-radius: 99px;
+}
+.npc-lore {
+    font-size: 0.85rem; line-height: 1.45; margin: 0.2rem 0 0;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    white-space: pre-line;
+}
+.npc-author { font-size: 0.72rem; color: var(--faint); font-style: italic; margin-top: auto; }
+.npc-lore-input { text-transform: none; letter-spacing: normal; }
+#npc-modal label { color: var(--muted); }
+
+/* Fundo dos modais: véu escuro e quente em vez do "preto" remapeado para claro */
+.fixed.inset-0.bg-black\/85,
+.fixed.inset-0.bg-black\/80,
+.fixed.inset-0.bg-black\/60 { background-color: rgba(45, 28, 6, 0.55); }

@@ -1,0 +1,873 @@
+/* =========================================================
+   Jornada RPG — estilo editorial (preto + Times New Roman)
+   --ac = cor de destaque, muda conforme o elemento do personagem
+   (definida em js/ficha.js > updateElementInfoUI)
+   ========================================================= */
+:root {
+    /* Títulos no estilo do modelo de kit: serifa alta e estreita, peso normal */
+    --font-display: 'Noto Serif Display', 'Times New Roman', Times, serif;
+    --ac: #E24B4A;
+    --ink: #f4f4f0;
+    --muted: #8a8a84;
+    --faint: #5a5a55;
+    --line: #222220;
+    --line-soft: #1a1a18;
+}
+
+body {
+    font-family: "Times New Roman", Times, serif;
+    /* Nebulosa bem fraca na cor do elemento, por trás das estrelas */
+    background:
+        radial-gradient(ellipse 70% 50% at 12% 0%, color-mix(in srgb, var(--ac) 9%, transparent), transparent 70%),
+        radial-gradient(ellipse 60% 45% at 92% 100%, color-mix(in srgb, var(--ac) 6%, transparent), transparent 70%),
+        #000000;
+    background-attachment: fixed;
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Fundo animado (background.js) ---------- */
+#bg-stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+body > .max-w-6xl {
+    position: relative;
+    z-index: 1;
+}
+
+::selection {
+    background: var(--ac);
+    color: #000;
+}
+
+/* ---------- Superfícies: tudo preto, linhas finas, cantos retos ---------- */
+/* Painéis levemente translúcidos para as estrelas aparecerem por trás */
+.bg-zinc-950,
+.bg-zinc-950\/60 {
+    background-color: rgba(0, 0, 0, 0.58);
+}
+
+#kit-showroom-container {
+    background-color: rgba(0, 0, 0, 0.82);
+}
+
+.border-zinc-800,
+.border-zinc-900 {
+    border-color: var(--line);
+}
+
+.border-zinc-700,
+.border-zinc-600 {
+    border-color: #333331;
+}
+
+.rounded,
+.rounded-sm,
+.rounded-md,
+.rounded-lg {
+    border-radius: 0;
+}
+
+/* ---------- Tipografia: versalete espaçado no lugar das maiúsculas ---------- */
+.uppercase {
+    text-transform: lowercase;
+    font-variant: small-caps;
+    letter-spacing: 0.16em;
+}
+
+/* Versalete encolhe as letras: compensa nos textos pequenos */
+.uppercase.text-xs,
+.uppercase.text-\[10px\],
+.uppercase.text-\[11px\] {
+    font-size: 0.85rem;
+}
+
+.uppercase.font-bold,
+h2.font-bold,
+h3.font-bold {
+    font-weight: 400;
+}
+
+h2 {
+    font-size: 1.25rem;
+    letter-spacing: 0.2em;
+}
+
+h2::before {
+    content: "✦";
+    color: var(--ac);
+    margin-right: 0.6em;
+    font-size: 0.7em;
+    vertical-align: 0.15em;
+    font-variant: normal;
+    letter-spacing: 0;
+}
+
+label {
+    color: var(--muted);
+}
+
+/* ---------- Campos: parecem texto, sublinhado ao passar/editar ---------- */
+input,
+select,
+textarea {
+    font-family: "Times New Roman", Times, serif;
+    color: var(--ink);
+    font-size: 16px;
+    transition: border-color 0.2s ease;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"] {
+    background-color: transparent;
+    border-width: 0 0 1px 0;
+    border-style: solid;
+    border-color: var(--line);
+    border-radius: 0;
+}
+
+input[type="text"]:hover,
+input[type="number"]:hover,
+input[type="email"]:hover,
+input[type="password"]:hover {
+    border-color: #444441;
+}
+
+select,
+textarea {
+    background-color: #050505;
+    border: 1px solid var(--line);
+    border-radius: 0;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--ac);
+}
+
+select:disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+    border-style: dashed;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--faint);
+    font-style: italic;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* ---------- Botões: o destaque aparece no hover ---------- */
+button {
+    font-family: "Times New Roman", Times, serif;
+}
+
+.hover\:border-white:hover {
+    border-color: var(--ac);
+}
+
+.hover\:bg-zinc-900:hover {
+    background-color: #0c0c0b;
+}
+
+/* ---------- Números grandes (PV, PP, Escudo, Nível) ---------- */
+#current-pv,
+#current-pp,
+#current-shield {
+    font-size: 2.6rem;
+    font-weight: 400;
+    line-height: 1.1;
+    padding: 0.1rem 0;
+}
+
+/* ---------- Fonte de título (modelo de kit) ---------- */
+.font-display,
+#char-name,
+#current-pv,
+#current-pp,
+#current-shield,
+#char-level,
+[id^="attr-"],
+#ficha-path-display,
+#ficha-element-display,
+.dice-number,
+.inv-card .inv-name,
+#roll-history-list .text-2xl,
+#kit-showroom-container h1,
+#kit-showroom-container h2,
+#kit-showroom-container h3,
+#kit-showroom-container h4,
+.monster-title {
+    font-family: var(--font-display);
+    font-stretch: 70%;
+    font-weight: 400;
+}
+
+/* Citações em itálico estreito, como as frases das Autoridades */
+#kit-showroom-container .italic,
+.font-display-italic {
+    font-family: var(--font-display);
+    font-stretch: 64%;
+    font-style: italic;
+    font-weight: 400;
+}
+
+/* Títulos de seção: grandes, em minúsculas normais (não versalete) */
+h2,
+h2.uppercase,
+h2.uppercase.text-xs {
+    font-family: var(--font-display);
+    font-stretch: 70%;
+    font-weight: 400;
+    font-variant: normal;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 1.85rem;
+    line-height: 1.1;
+}
+
+h3.uppercase.text-lg,
+#path-guide-content h4,
+#elements-guide-content h4 {
+    font-family: var(--font-display);
+    font-stretch: 70%;
+    font-weight: 400;
+    font-variant: normal;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 1.6rem;
+}
+
+@media (max-width: 639px) {
+    h2,
+    h2.uppercase,
+    h2.uppercase.text-xs {
+        font-size: 1.45rem;
+    }
+}
+
+/* ---------- PIN da ficha & Abrir Ficha (js/acesso.js) ---------- */
+.pin-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.6);
+    padding: 0.6rem 1rem;
+}
+
+.pin-bar-locked {
+    border-color: #854F0B;
+    background: rgba(40, 24, 4, 0.7);
+}
+
+.pin-btn {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.75rem;
+    font-variant: small-caps;
+    text-transform: lowercase;
+    letter-spacing: 0.14em;
+    border: 1px solid #333331;
+}
+
+.pin-btn:hover {
+    border-color: var(--ac);
+}
+
+.pin-btn-primary {
+    background: #f4f4f0;
+    color: #000;
+    border-color: #f4f4f0;
+}
+
+/* Ficha protegida e não desbloqueada: dá para ler, mas não editar nem rolar em nome do dono. */
+body.ficha-locked #view-player > :not(#pin-bar) input,
+body.ficha-locked #view-player > :not(#pin-bar) select,
+body.ficha-locked #view-player > :not(#pin-bar) textarea,
+body.ficha-locked #view-player > :not(#pin-bar) button:not([onclick^="switchTab"]),
+body.ficha-locked #view-player label,
+body.ficha-locked #btn-toggle-kit-edit,
+body.ficha-locked #kit-editor-container,
+body.ficha-locked #kit-library-bar,
+body.ficha-locked #kit-showroom-container button {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.ficha-pick {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    border: 1px solid var(--line);
+    padding: 0.6rem;
+    transition: border-color 0.2s ease;
+    width: 100%;
+}
+
+.ficha-pick:hover,
+.ficha-pick:focus-visible {
+    border-color: var(--ac);
+    outline: none;
+}
+
+.ficha-pick-thumb {
+    width: 3.2rem;
+    aspect-ratio: 3 / 4;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.ficha-pick-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ---------- Ficha de monstro & Bestiário (painel do Mestre) ---------- */
+.monster-sheet {
+    border: 1px solid color-mix(in srgb, var(--mc, #fff) 35%, var(--line));
+    background: rgba(0, 0, 0, 0.55);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.monster-portrait,
+.bestiary-thumb,
+.monster-mini {
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--faint);
+    font-size: 0.75rem;
+    font-style: italic;
+    flex-shrink: 0;
+}
+
+.monster-portrait {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+}
+
+.monster-mini {
+    width: 2.6rem;
+    height: 2.6rem;
+}
+
+.bestiary-thumb {
+    width: 4.5rem;
+    aspect-ratio: 3 / 4;
+}
+
+.monster-portrait img,
+.bestiary-thumb img,
+.monster-mini img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Campos com o nome do monstro / da habilidade: grandes, na fonte de título */
+input.monster-title.text-2xl {
+    font-size: 1.75rem;
+}
+
+input.monster-title.text-xl {
+    font-size: 1.35rem;
+}
+
+.monster-attr {
+    border: 1px solid var(--line);
+    padding: 0.6rem 0.75rem;
+}
+
+.monster-ability {
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--mc, #fff);
+    padding: 0.75rem;
+}
+
+.monster-text {
+    width: 100%;
+    min-height: 4rem;
+    resize: vertical;
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--line-soft) !important;
+    padding: 0.5rem 0 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow: hidden;
+    field-sizing: content;
+}
+
+.bestiary-card {
+    display: flex;
+    gap: 0.75rem;
+    border: 1px solid var(--line);
+    padding: 0.6rem;
+}
+
+#bestiary-panel summary::-webkit-details-marker {
+    display: none;
+}
+
+/* ---------- Ícones (icons.js) ---------- */
+.jr-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: -0.15em;
+}
+
+#ficha-element-display {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* ---------- Inventário em cartões ---------- */
+.inv-card {
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.45);
+    padding: 1rem 1.1rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: border-color 0.2s ease;
+}
+
+.inv-card:focus-within {
+    border-color: color-mix(in srgb, var(--ac) 60%, var(--line));
+}
+
+.inv-card .inv-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.35rem;
+    padding: 0.1rem 0 0.25rem;
+}
+
+.inv-qty {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+}
+
+.inv-qty button {
+    width: 1.9rem;
+    height: 2.1rem;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+
+.inv-qty button:hover {
+    color: var(--ac);
+}
+
+.inv-qty input[type="number"] {
+    width: 2.8rem;
+    text-align: center;
+    border: 0;
+    font-size: 1.15rem;
+}
+
+.inv-remove {
+    color: #a33;
+    font-size: 1rem;
+    padding: 0.4rem 0.2rem;
+}
+
+.inv-remove:hover {
+    color: #f87171;
+}
+
+.inv-card .inv-desc {
+    width: 100%;
+    min-height: 5.5rem;
+    resize: vertical;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--line-soft);
+    padding: 0.6rem 0 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: #d6d6d0;
+    overflow: hidden;
+    field-sizing: content; /* navegadores novos: cresce sozinha com o texto */
+}
+
+.inv-card .inv-desc:focus {
+    border-top-color: var(--ac);
+}
+
+@media (max-width: 639px) {
+    .inv-card header {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .inv-card .inv-name {
+        flex-basis: 100%;
+    }
+
+    .inv-card .inv-remove {
+        margin-left: auto;
+    }
+}
+
+/* ---------- Campo de imagem do kit (capa, passivas, habilidades) ---------- */
+.kit-image-field {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.kit-image-thumb {
+    width: 112px;
+    aspect-ratio: 4 / 3;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--faint);
+    font-size: 0.75rem;
+    font-style: italic;
+}
+
+.kit-image-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 639px) {
+    .kit-image-thumb {
+        width: 80px;
+    }
+}
+
+/* ---------- Retrato do personagem ---------- */
+.portrait-frame {
+    position: relative;
+    width: 128px;
+    aspect-ratio: 3 / 4;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.portrait-frame:hover,
+.portrait-frame:focus-visible {
+    border-color: var(--ac);
+    outline: none;
+}
+
+.portrait-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.portrait-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--faint);
+    font-variant: small-caps;
+    letter-spacing: 0.16em;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.portrait-placeholder.hidden {
+    display: none;
+}
+
+.portrait-placeholder::first-line {
+    color: var(--ac);
+}
+
+@media (max-width: 639px) {
+    .portrait-frame {
+        width: 88px;
+    }
+}
+
+/* Celular: PV / PP / Escudo lado a lado, compactos */
+@media (max-width: 639px) {
+    #current-pv,
+    #current-pp,
+    #current-shield {
+        font-size: 1.9rem;
+    }
+
+    #pv-card-box .text-zinc-400,
+    #current-pp ~ * .text-zinc-400 {
+        font-size: 0.75rem;
+    }
+
+    h2 {
+        font-size: 1.05rem;
+        letter-spacing: 0.14em;
+    }
+}
+
+#char-level {
+    font-size: 2rem;
+    font-weight: 400;
+}
+
+#char-name {
+    font-size: 2.6rem;
+    line-height: 1.1;
+}
+
+#ficha-path-display,
+#ficha-element-display {
+    font-size: 1.6rem;
+}
+
+[id^="attr-"] {
+    font-size: 1.5rem;
+    font-weight: 400;
+}
+
+#entity-path,
+#char-element {
+    color: var(--ac);
+    font-size: 1.15rem;
+}
+
+.kit-editorial-text {
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+}
+
+/* ---------- Resultado do dado ---------- */
+.dice-number {
+    font-size: 4.5rem;
+    line-height: 1;
+    font-weight: 400;
+    margin: 0.5rem 0 0.25rem;
+}
+
+.dice-tag {
+    font-size: 0.8rem;
+    letter-spacing: 0.35em;
+    min-height: 1.2em;
+}
+
+.text-accent {
+    color: var(--ac);
+}
+
+.border-accent {
+    border-color: var(--ac);
+}
+
+/* Transição Suave entre Abas */
+@keyframes tabFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tab-animate {
+    animation: tabFadeIn 0.25s ease-out forwards;
+}
+
+/* Notificações Toast */
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.toast-animate {
+    animation: toastSlideIn 0.25s ease-out forwards;
+}
+
+/* Animação do Modal de Dados */
+@keyframes diceModalPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.dice-modal-animate {
+    animation: diceModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Acerto Crítico (20 Natural): brilho na cor do elemento */
+@keyframes critGlowPulse {
+    0%, 100% {
+        box-shadow: 0 0 14px color-mix(in srgb, var(--ac) 30%, transparent);
+        border-color: var(--ac);
+    }
+    50% {
+        box-shadow: 0 0 30px color-mix(in srgb, var(--ac) 55%, transparent);
+        border-color: var(--ac);
+    }
+}
+
+.modal-crit-glow {
+    animation: critGlowPulse 1.8s infinite ease-in-out;
+}
+
+/* Falha Crítica (1 Natural) */
+@keyframes fumbleShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+}
+
+.modal-fumble-shake {
+    animation: fumbleShake 0.35s ease-in-out;
+    border-color: #A32D2D !important;
+}
+
+/* Alerta de Vida Baixa (PV Crítico) */
+@keyframes lowHpPulse {
+    0%, 100% {
+        border-color: var(--line);
+    }
+    50% {
+        border-color: #A32D2D;
+    }
+}
+
+.low-hp-warning {
+    animation: lowHpPulse 1.8s infinite ease-in-out;
+}
+
+/* Barras de Progresso (PV / PP): linha fina */
+.vital-bar-bg {
+    background-color: var(--line-soft);
+    height: 2px;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.vital-bar-fill {
+    height: 100%;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.vital-bar-fill.bg-red-600 {
+    background-color: #A32D2D;
+}
+
+.vital-bar-fill.bg-blue-500 {
+    background-color: #185FA5;
+}
+
+/* Cubinhos de Postura dos Inimigos */
+.posture-cube {
+    width: 22px;
+    height: 22px;
+    border-radius: 0;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+}
+
+.posture-cube-active {
+    background-color: #f4f4f0;
+    border: 1px solid #f4f4f0;
+    color: #000000;
+}
+
+.posture-cube-active:hover {
+    background-color: var(--ac);
+    border-color: var(--ac);
+}
+
+.posture-cube-broken {
+    background-color: transparent;
+    border: 1px dashed #3f3f3c;
+    color: #3f3f3c;
+}
+
+/* Estado de Guarda Quebrada no Card do Inimigo */
+@keyframes guardBrokenPulse {
+    0%, 100% {
+        border-color: #854F0B;
+    }
+    50% {
+        border-color: #EF9F27;
+    }
+}
+
+.enemy-guard-broken {
+    animation: guardBrokenPulse 2s infinite ease-in-out;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #000;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #2a2a28;
+}
