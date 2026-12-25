@@ -15,6 +15,16 @@ function normalizeTalent(t) {
     };
 }
 
+// Imagem do talento na lista do sistema (data.js > img). Os GIFs do Discord são .mp4 sem som.
+function talentImageHtml(name) {
+    const base = window.talentCatalog.find(t => t.name === name);
+    if (!base || !base.img) return '';
+    const src = escapeHtml(base.img);
+    return base.img.endsWith('.mp4')
+        ? `<video class="talent-img" src="${src}" autoplay loop muted playsinline aria-hidden="true"></video>`
+        : `<img class="talent-img" src="${src}" alt="" loading="lazy">`;
+}
+
 function talentPointsUsed() {
     return window.talents.reduce((sum, t) => sum + (t.cost || 0), 0);
 }
@@ -79,8 +89,9 @@ function renderTalentCatalog() {
         return `
             ${newGroup ? `<h4 class="rules-title talent-group">${escapeHtml(t.group === 'Clã' ? 'Talentos de Clã' : 'Talentos ' + t.group)}</h4>` : ''}
             <button type="button" class="talent-option${owned ? ' owned' : ''}" ${owned ? 'disabled' : ''} onclick="addTalent(${i})">
+                ${talentImageHtml(t.name)}
                 <span class="talent-option-cost">${t.cost}</span>
-                <span class="min-w-0">
+                <span class="talent-option-text">
                     <span class="block font-bold">${escapeHtml(t.name)}${owned ? ' ✓' : ''}</span>
                     ${t.desc ? `<span class="block text-xs text-zinc-400">${escapeHtml(t.desc)}</span>` : ''}
                     ${tooExpensive ? '<span class="block text-[11px] text-red-400">pontos insuficientes</span>' : ''}
@@ -95,11 +106,13 @@ window.renderTalents = function() {
     const list = document.getElementById('talent-list');
     if (!list) return;
     if (!window.talents.length) {
-        list.innerHTML = '<p class="text-sm italic text-zinc-500 md:col-span-2">Nenhum talento escolhido ainda.</p>';
+        list.innerHTML = '<p class="text-sm italic text-zinc-500">Nenhum talento escolhido ainda.</p>';
         return;
     }
     list.innerHTML = window.talents.map((t, idx) => `
         <article class="inv-card talent-card">
+            ${talentImageHtml(t.name)}
+            <div class="talent-card-body">
             <header class="flex items-start gap-3">
                 <input type="text" value="${escapeHtml(t.name)}" placeholder="Nome do talento" aria-label="Nome do talento" class="inv-name" data-talent-name="${idx}" oninput="updateTalent(${idx}, 'name', this.value)">
                 <label class="talent-cost" title="Custo em pontos de talento">
@@ -109,6 +122,7 @@ window.renderTalents = function() {
                 <button type="button" onclick="removeTalent(${idx})" aria-label="Remover talento" title="Remover talento" class="inv-remove">✕</button>
             </header>
             <textarea rows="2" placeholder="O que o talento dá ao personagem..." aria-label="Descrição do talento" class="inv-desc" oninput="updateTalent(${idx}, 'desc', this.value); autoGrowTextarea(this)">${escapeHtml(t.desc)}</textarea>
+            </div>
         </article>
     `).join('');
     list.querySelectorAll('.inv-desc').forEach(autoGrowTextarea);
