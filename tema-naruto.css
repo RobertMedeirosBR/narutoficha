@@ -329,6 +329,7 @@ button.bg-white:hover, .pin-btn-primary:hover { background-color: #FF8C33 !impor
     display: flex; align-items: center; gap: 0.6rem; text-align: left;
     padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 8px; background: #FFF4C9;
 }
+.talent-group { grid-column: 1 / -1; margin-top: 0.5rem; }
 .talent-option:hover:not(:disabled) { border-color: var(--nr-laranja); }
 .talent-option.owned { opacity: 0.55; cursor: default; }
 .talent-option-cost {

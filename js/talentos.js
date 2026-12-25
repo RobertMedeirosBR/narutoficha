@@ -75,12 +75,14 @@ function renderTalentCatalog() {
     box.innerHTML = window.talentCatalog.map((t, i) => {
         const owned = window.talents.some(x => x.name === t.name);
         const tooExpensive = !owned && t.cost > left;
+        const newGroup = t.group && (i === 0 || window.talentCatalog[i - 1].group !== t.group);
         return `
-            <button type="button" class="talent-option${owned ? ' owned' : ''}" ${owned ? 'disabled' : ''} onclick="addTalent(${i})" title="${escapeHtml(t.desc || '')}">
+            ${newGroup ? `<h4 class="rules-title talent-group">${escapeHtml(t.group === 'Clã' ? 'Talentos de Clã' : 'Talentos ' + t.group)}</h4>` : ''}
+            <button type="button" class="talent-option${owned ? ' owned' : ''}" ${owned ? 'disabled' : ''} onclick="addTalent(${i})">
                 <span class="talent-option-cost">${t.cost}</span>
                 <span class="min-w-0">
                     <span class="block font-bold">${escapeHtml(t.name)}${owned ? ' ✓' : ''}</span>
-                    ${t.desc ? `<span class="block text-xs text-zinc-400 truncate">${escapeHtml(t.desc)}</span>` : ''}
+                    ${t.desc ? `<span class="block text-xs text-zinc-400">${escapeHtml(t.desc)}</span>` : ''}
                     ${tooExpensive ? '<span class="block text-[11px] text-red-400">pontos insuficientes</span>' : ''}
                 </span>
             </button>`;
