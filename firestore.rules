@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Regras de segurança do Jornada RPG (versão leve, entre amigos).
+// Regras de segurança do Mundo Shinobi (versão leve, entre amigos).
 // Publicar em: Console do Firebase > Firestore Database > Regras (copiar e colar este arquivo).
 //
 // - Fichas: abertas para todos, como sempre (os jogadores não precisam de login).

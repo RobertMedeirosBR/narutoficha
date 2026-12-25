@@ -7,12 +7,12 @@ import { getFirestore, doc, setDoc, getDoc, getDocs, collection, deleteDoc, addD
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyASvo_f-0Y_Eg6yfUNhkR5-SDJt5qxGw5I",
-    authDomain: "rpgjornada-dcaa1.firebaseapp.com",
-    projectId: "rpgjornada-dcaa1",
-    storageBucket: "rpgjornada-dcaa1.firebasestorage.app",
-    messagingSenderId: "1089197760653",
-    appId: "1:1089197760653:web:f80fb6844697d31e6d02c4"
+    apiKey: "AIzaSyBI-EuHGoXgGl7LusRkEbngXnAjm4Sve3w",
+    authDomain: "mundo-shinobi.firebaseapp.com",
+    projectId: "mundo-shinobi",
+    storageBucket: "mundo-shinobi.firebasestorage.app",
+    messagingSenderId: "71959412350",
+    appId: "1:71959412350:web:27a535c20ddd4fd38be22f"
 };
 
 const app = initializeApp(firebaseConfig);
