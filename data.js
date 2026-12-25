@@ -18,6 +18,8 @@ window.attrLabels = {
 
 // Técnicas ninja da ficha (valores próprios, fora dos atributos).
 window.ninjaArts = ["Taijutsu", "Ninjutsu", "Genjutsu"];
+// Atributo que cada arte usa na rolagem.
+window.ninjaArtAttrs = { Taijutsu: "destreza", Ninjutsu: "mente", Genjutsu: "determinacao" };
 
 // Vida = (Vigor + Fortitude) x 20  ·  Chakra = perícia Chakra x 100
 window.vitalRules = {
@@ -81,5 +83,9 @@ window.systemRules = [
     {
         title: "Cálculo de Chakra",
         text: "Chakra × 100 (a perícia Chakra, em Mente)"
+    },
+    {
+        title: "Testes e Rolagens",
+        text: "Perícia: role 1d20 por ponto do atributo, fique com o maior e some a perícia. Com atributo 0, role 2d20 e fique com o pior.\n\nArtes Ninja rolam do mesmo jeito, somando o valor da arte: Taijutsu usa Destreza, Ninjutsu usa Mente e Genjutsu usa Determinação."
     }
 ];

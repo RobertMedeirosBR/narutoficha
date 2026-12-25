@@ -513,7 +513,13 @@ function renderNinjaArts() {
     if (!box || box.children.length) return;
     box.innerHTML = window.ninjaArts.map(name => `
         <div class="border border-zinc-800 p-4 rounded flex justify-between items-center gap-2">
-            <span class="font-bold uppercase tracking-wider text-sm">${name}</span>
+            <div class="flex items-center gap-2 min-w-0">
+                <button type="button" onclick="rollNinjaArt('${name}')" title="Rolar ${name}" aria-label="Rolar ${name}" class="w-8 h-8 shrink-0 flex items-center justify-center border border-zinc-700 hover:border-white rounded text-sm transition bg-zinc-900">🎲</button>
+                <div class="min-w-0">
+                    <span class="block font-bold uppercase tracking-wider text-sm">${name}</span>
+                    <span class="block text-[11px] text-zinc-400">${window.attrLabels[window.ninjaArtAttrs[name]]}</span>
+                </div>
+            </div>
             <div class="flex items-center gap-1.5">
                 <button type="button" onclick="adjustArt('${name}', -1)" class="w-8 h-8 border border-zinc-700 hover:border-white font-bold rounded">-</button>
                 <input type="number" id="${artId(name)}" value="0" min="0" max="99" onchange="markDirtyAndSave()" class="w-12 text-center p-1 border rounded text-sm">

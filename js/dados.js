@@ -86,7 +86,8 @@ window.rollAttributeDice = function(attrLabel, rawAttrValue) {
     });
 };
 
-window.rollSkillDice = function(skillName, attrKey, skillInputId) {
+// kind: "Perícia" ou "Arte Ninja" (aparece no resultado e no feed do Mestre).
+window.rollSkillDice = function(skillName, attrKey, skillInputId, kind = "Perícia") {
     const rawAttrVal = document.getElementById(`attr-${attrKey}`).value;
     const skillBonus = parseInt(document.getElementById(skillInputId).value, 10) || 0;
 
@@ -100,7 +101,7 @@ window.rollSkillDice = function(skillName, attrKey, skillInputId) {
         <p class="text-sm text-zinc-500 italic">${escapeHtml(charName)}</p>
         <p class="text-base text-zinc-300 uppercase">${escapeHtml(attrLabel)} · ${escapeHtml(skillName)}</p>
         ${buildDiceNumberHtml(finalResult, res.isCrit, res.isFumble)}
-        <p class="text-sm text-zinc-400">${pickType.toLowerCase()} (${res.poolLabel}): ${res.chosen} + perícia ${skillBonus}</p>
+        <p class="text-sm text-zinc-400">${pickType.toLowerCase()} (${res.poolLabel}): ${res.chosen} + ${kind.toLowerCase()} ${skillBonus}</p>
         <p class="text-sm text-zinc-500 italic">[${res.rolls.join(', ')}]</p>
         ${buildCriticalBannerHtml(res.isCrit, res.isFumble)}
     `;
@@ -110,11 +111,15 @@ window.rollSkillDice = function(skillName, attrKey, skillInputId) {
 
     logPlayerRoll({
         charName,
-        type: res.isCrit ? "🔥 CRÍTICO" : "Perícia",
+        type: res.isCrit ? "🔥 CRÍTICO" : kind,
         title: skillName,
         total: finalResult,
         details: `${res.poolLabel} (${res.chosen}) + ${skillBonus} = ${finalResult} [${res.rolls.join(', ')}]`
     });
+};
+
+window.rollNinjaArt = function(name) {
+    rollSkillDice(name, window.ninjaArtAttrs[name], artId(name), "Arte Ninja");
 };
 
 window.closeDiceModal = function() {
